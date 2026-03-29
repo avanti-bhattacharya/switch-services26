@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Switch Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#FFD700;--yd:#E6B800;
+  --blk:#0e0e0e;--blk2:#161616;--blk3:#1f1f1f;
+  --wht:#fff;--muted:#888;--muted2:#555;
+  --r:12px;--font-d:'Bebas Neue',sans-serif;--font-b:'DM Sans',sans-serif;
+}
+body{font-family:var(--font-b);background:var(--blk);color:var(--wht);min-height:100vh}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.login-box{background:#111;border:1px solid #2a2a2a;border-radius:20px;padding:2.5rem;width:100%;max-width:380px;text-align:center}
+.login-bolt{font-size:3rem;margin-bottom:.5rem}
+.login-title{font-family:var(--font-d);font-size:2.5rem;color:var(--y);letter-spacing:3px;margin-bottom:.3rem}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:2rem}
+.login-box input{width:100%;background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:12px 14px;color:var(--wht);font-size:15px;outline:none;margin-bottom:1rem;text-align:center;letter-spacing:3px;font-family:var(--font-b)}
+.login-box input:focus{border-color:var(--y)}
+.login-btn{width:100%;background:var(--y);color:var(--blk);border:none;border-radius:var(--r);padding:13px;font-family:var(--font-d);font-size:1.2rem;letter-spacing:2px;cursor:pointer}
+.login-btn:hover{background:var(--yd)}
+.login-err{color:#e88;font-size:12px;margin-top:.5rem;display:none}
+.admin-wrap{display:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid #222;background:var(--blk);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-bolt{color:var(--y);font-size:1.5rem}
+.logo-text{font-family:var(--font-d);font-size:1.8rem;letter-spacing:3px}
+.nav-badge{background:#2a1a00;color:var(--y);border:1px solid #5a3a00;border-radius:6px;padding:4px 12px;font-size:12px;font-weight:600}
+.logout-btn{font-size:12px;color:var(--muted2);border:1px solid #333;border-radius:6px;padding:6px 12px;cursor:pointer;background:none}
+.logout-btn:hover{color:#e88;border-color:#e88}
+.tabs{display:flex;border-bottom:1px solid #222;padding:0 2rem;background:var(--blk2);overflow-x:auto}
+.tab{padding:14px 20px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tab.on{color:var(--y);border-bottom-color:var(--y)}
+.tab:hover:not(.on){color:var(--wht)}
+.tab-content{display:none;padding:2rem;max-width:900px}
+.tab-content.on{display:block}
+.sec-title{font-family:var(--font-d);font-size:1.4rem;color:var(--y);letter-spacing:2px;margin-bottom:1rem}
+.card{background:var(--blk2);border:1px solid #2a2a2a;border-radius:var(--r);padding:1.5rem;margin-bottom:1.2rem}
+.card-title{font-size:14px;font-weight:600;margin-bottom:.8rem}
+
+/* SLOT CONTROLS */
+.slot-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot-ctrl-card{background:var(--blk3);border:1px solid #333;border-radius:var(--r);padding:1.2rem}
+.slot-ctrl-name{font-family:var(--font-d);font-size:1.1rem;letter-spacing:1px;color:var(--y);margin-bottom:.3rem}
+.slot-ctrl-time{font-size:11px;color:var(--muted);margin-bottom:1rem}
+.slot-btns{display:flex;gap:6px}
+.slot-btn{flex:1;border:none;border-radius:8px;padding:9px 6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.sb-auto{background:#1a1a1a;color:var(--muted);border:1px solid #333}
+.sb-open{background:#0a1a0a;color:#4ade80;border:1px solid #1a3a1a}
+.sb-close{background:#1a0a0a;color:#e88;border:1px solid #3a1a1a}
+.slot-btn.active{transform:scale(1.03);font-size:13px}
+.sb-auto.active{background:#2a2a2a;color:var(--wht);border-color:#555}
+.sb-open.active{background:#14301a;color:#4ade80;border-color:#2a6a3a}
+.sb-close.active{background:#301414;color:#ff8888;border-color:#6a2a2a}
+.slot-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot-open{background:#4ade80}
+.dot-closed{background:#e88}
+.dot-auto{background:var(--y)}
+
+/* VENDOR / FEE EDITOR */
+.vr-header{display:grid;grid-template-columns:110px 1fr 60px 90px 40px;gap:8px;padding:4px 0 8px;border-bottom:1px solid #333;margin-bottom:4px}
+.vr-header span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.vendor-row{display:grid;grid-template-columns:110px 1fr 60px 90px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #1a1a1a}
+.vendor-row:last-of-type{border:none}
+.vendor-row input{background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:7px 10px;color:var(--wht);font-size:13px;font-family:var(--font-b);outline:none;width:100%}
+.vendor-row input:focus{border-color:var(--y)}
+.vendor-row input[readonly]{color:var(--muted);cursor:not-allowed}
+.del-vendor{background:#2a0a0a;color:#e88;border:1px solid #3a1a1a;border-radius:6px;padding:6px;font-size:14px;cursor:pointer;width:100%}
+.save-btn-y{background:var(--y);color:var(--blk);border:none;border-radius:8px;padding:10px 20px;font-family:var(--font-d);font-size:1rem;letter-spacing:1px;cursor:pointer;margin-top:1rem}
+.add-vendor-btn{background:var(--blk3);color:var(--y);border:1px solid #3a3000;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;margin-top:.8rem}
+
+/* MENUS */
+.v-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.v-btn{background:var(--blk3);border:1px solid #333;border-radius:8px;padding:8px 14px;font-size:13px;color:var(--muted);cursor:pointer;transition:all .15s}
+.v-btn.on{background:var(--y);color:var(--blk);font-weight:600;border-color:var(--y)}
+.drop-zone{border:2px dashed #333;border-radius:var(--r);padding:2rem;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--y);background:#1a1500}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:2rem;margin-bottom:.5rem}
+.drop-text{font-size:13px;color:var(--muted);line-height:1.6}
+.drop-text strong{color:var(--y)}
+.csv-format{background:#0a0a0a;border:1px solid #1a1a1a;border-radius:8px;padding:1rem;font-size:12px;color:var(--muted);font-family:monospace;margin-top:1rem;line-height:1.8}
+.upload-result{margin-top:1rem;padding:.8rem 1rem;border-radius:8px;font-size:13px;display:none}
+.upload-result.ok{background:#0a1a0a;border:1px solid #1a3a1a;color:#4ade80}
+.upload-result.err{background:#1a0a0a;border:1px solid #3a1a1a;color:#e88}
+.menu-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:1rem}
+.menu-table th{text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;border-bottom:1px solid #222;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.menu-table td{padding:8px 10px;border-bottom:1px solid #1a1a1a}
+.menu-table tr:last-child td{border:none}
+.del-row{background:none;border:none;color:#e88;cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px}
+.clear-btn{background:#2a0a0a;color:#e88;border:1px solid #3a1a1a;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer}
+
+/* ORDERS */
+.filter-bar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filter-bar input{background:var(--blk3);border:1px solid #333;border-radius:8px;padding:8px 12px;color:var(--wht);font-size:13px;outline:none;flex:1;min-width:180px}
+.filter-bar input:focus{border-color:var(--y)}
+.filter-btn{background:var(--blk3);border:1px solid #333;border-radius:8px;padding:8px 14px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.filter-btn.on{background:var(--y);color:var(--blk);font-weight:600;border-color:var(--y)}
+.export-btn{background:#0a1a0a;color:#4ade80;border:1px solid #1a3a1a;border-radius:8px;padding:8px 14px;font-size:12px;cursor:pointer;margin-left:auto}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--blk2);border:1px solid #2a2a2a;border-radius:var(--r);padding:1rem}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-val{font-family:var(--font-d);font-size:1.8rem;color:var(--y);letter-spacing:1px}
+.order-card{background:var(--blk2);border:1px solid #2a2a2a;border-radius:var(--r);padding:1.2rem;margin-bottom:10px}
+.oc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.8rem}
+.oc-id{font-family:var(--font-d);font-size:1.1rem;color:var(--y);letter-spacing:2px}
+.oc-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.oc-slot{background:#1a1500;color:var(--y);border:1px solid #3a2a00;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.oc-items{font-size:12px;color:var(--muted);margin-bottom:.6rem;line-height:1.7}
+.oc-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.oc-total{font-family:var(--font-d);font-size:1.2rem;letter-spacing:1px}
+.pay-badge{font-size:11px;padding:3px 8px;border-radius:6px;margin-left:8px}
+.pay-upi{background:#0e1000;color:var(--y);border:1px solid #3a3000}
+.pay-cod{background:#0a100a;color:#4ade80;border:1px solid #1a3a1a}
+.oc-status{display:flex;gap:6px}
+.status-btn{border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
+.sb-pending{background:#1a1500;color:#f5c518;border:1px solid #3a2a00}
+.sb-done{background:#0a1a0a;color:#4ade80;border:1px solid #1a3a1a}
+.sb-cancel{background:#1a0a0a;color:#e88;border:1px solid #3a1a1a}
+.no-orders{color:var(--muted);text-align:center;padding:3rem;font-size:14px}
+
+/* SETTINGS */
+.wh-row{display:flex;gap:8px}
+.wh-row input{flex:1;background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:10px 14px;color:var(--wht);font-size:13px;outline:none}
+.wh-row input:focus{border-color:var(--y)}
+.wh-save{background:var(--y);color:var(--blk);border:none;border-radius:8px;padding:10px 18px;font-family:var(--font-d);font-size:1rem;letter-spacing:1px;cursor:pointer}
+
+@media(max-width:600px){
+  nav{padding:.8rem 1rem}
+  .tab-content{padding:1rem}
+  .slot-controls{grid-template-columns:1fr}
+  .vr-header,.vendor-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="login-wrap" id="login-wrap">
+  <div class="login-box">
+    <div class="login-bolt">⚡</div>
+    <div class="login-title">SWITCH</div>
+    <div class="login-sub">Admin access only</div>
+    <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ENTER</button>
+    <div class="login-err" id="login-err">Incorrect password</div>
+  </div>
+</div>
+
+<div class="admin-wrap" id="admin-wrap">
+  <nav>
+    <div class="logo"><span class="logo-bolt">⚡</span><span class="logo-text">SWITCH ADMIN</span></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="nav-badge">ADMIN</span>
+      <a href="index.html" style="font-size:12px;color:var(--muted2);text-decoration:none">View Site ↗</a>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="tabs">
+    <div class="tab on"  onclick="switchTab('slots',this)">Slots</div>
+    <div class="tab" onclick="switchTab('vendors',this)">Vendors & Fees</div>
+    <div class="tab" onclick="switchTab('menus',this)">Menus</div>
+    <div class="tab" onclick="switchTab('orders',this)">Orders</div>
+    <div class="tab" onclick="switchTab('settings',this)">Settings</div>
+  </div>
+
+  <!-- SLOTS TAB -->
+  <div class="tab-content on" id="tab-slots">
+    <div class="sec-title">⚡ SLOT CONTROL</div>
+    <div class="card">
+      <div class="card-title">Override ordering slots in real time</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.2rem;line-height:1.7">
+        <strong style="color:var(--wht)">Auto</strong> = slot follows the default schedule (8 AM–12 PM / 2 PM–7:30 PM)<br>
+        <strong style="color:#4ade80">Force Open</strong> = slot stays open regardless of time<br>
+        <strong style="color:#e88">Force Closed</strong> = slot stays closed regardless of time
+      </p>
+      <div class="slot-controls">
+        <div class="slot-ctrl-card">
+          <div class="slot-ctrl-name">MORNING SLOT</div>
+          <div class="slot-ctrl-time">Default: 8:00 AM – 12:00 PM</div>
+          <div class="slot-btns">
+            <button class="slot-btn sb-auto active" id="am-auto" onclick="setSlot('morning','auto')">⏱ Auto</button>
+            <button class="slot-btn sb-open" id="am-open" onclick="setSlot('morning','open')">✓ Open</button>
+            <button class="slot-btn sb-close" id="am-close" onclick="setSlot('morning','closed')">✕ Close</button>
+          </div>
+        </div>
+        <div class="slot-ctrl-card">
+          <div class="slot-ctrl-name">EVENING SLOT</div>
+          <div class="slot-ctrl-time">Default: 2:00 PM – 7:30 PM</div>
+          <div class="slot-btns">
+            <button class="slot-btn sb-auto active" id="pm-auto" onclick="setSlot('afternoon','auto')">⏱ Auto</button>
+            <button class="slot-btn sb-open" id="pm-open" onclick="setSlot('afternoon','open')">✓ Open</button>
+            <button class="slot-btn sb-close" id="pm-close" onclick="setSlot('afternoon','closed')">✕ Close</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;font-size:12px;color:var(--muted)" id="slot-save-status"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Current live status</div>
+      <div id="slot-live-status" style="font-size:14px;line-height:2"></div>
+    </div>
+  </div>
+
+  <!-- VENDORS & FEES TAB -->
+  <div class="tab-content" id="tab-vendors">
+    <div class="sec-title">⚡ VENDORS & FEES</div>
+    <div class="card">
+      <div class="card-title">Delivery fee is charged per vendor in the cart</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1rem;line-height:1.7">Change any fee or name and hit Save — updates immediately on the ordering site for everyone.</p>
+      <div id="vendor-list"></div>
+      <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap">
+        <button class="add-vendor-btn" onclick="addVendor()">+ Add Vendor</button>
+        <button class="save-btn-y" onclick="saveVendors()">SAVE CHANGES ⚡</button>
+      </div>
+      <div id="vendor-save-status" style="font-size:12px;margin-top:.5rem"></div>
+    </div>
+  </div>
+
+  <!-- MENUS TAB -->
+  <div class="tab-content" id="tab-menus">
+    <div class="sec-title">⚡ MENUS</div>
+    <div class="card">
+      <div class="card-title">Upload menu CSV for vendor:</div>
+      <div class="v-sel" id="upload-vendor-sel"></div>
+      <div class="drop-zone" id="drop-zone"
+        ondragover="this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+        <input type="file" accept=".csv" id="csv-input" onchange="handleFile(this.files[0])">
+        <div class="drop-icon">📄</div>
+        <div class="drop-text">Drag & drop CSV here or <strong>click to browse</strong></div>
+      </div>
+      <div class="csv-format">
+name,price,category,emoji<br>
+Idli Sambar,40,Breakfast,🍛<br>
+Masala Dosa,60,Breakfast,🫓<br>
+Chicken Biryani,130,Lunch,🍗<br><br>
+name and price are required · category and emoji are optional
+      </div>
+      <div class="upload-result" id="upload-result"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
+        <span id="preview-title">Menu preview</span>
+        <button class="clear-btn" onclick="clearMenu()">🗑 Clear menu</button>
+      </div>
+      <div class="v-sel" id="preview-vendor-sel"></div>
+      <div id="menu-preview-content"></div>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div class="tab-content" id="tab-orders">
+    <div class="sec-title">⚡ ORDERS</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="filter-bar">
+      <input type="text" id="order-search" placeholder="Search name, phone, order ID..." oninput="renderOrders()">
+      <div class="filter-btn on" onclick="setSlotFilter('all',this)">All</div>
+      <div class="filter-btn" onclick="setSlotFilter('morning',this)">Morning</div>
+      <div class="filter-btn" onclick="setSlotFilter('afternoon',this)">Evening</div>
+      <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+    <div id="orders-list"></div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-content" id="tab-settings">
+    <div class="sec-title">⚡ SETTINGS</div>
+    <div class="card">
+      <div class="card-title">Google Apps Script Webhook URL</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1rem;line-height:1.7">This URL powers everything — menus, slot control, vendor fees, and orders all sync through it.</p>
+      <div class="wh-row">
+        <input type="text" id="webhook-input" placeholder="https://script.google.com/macros/s/...">
+        <button class="wh-save" onclick="saveWebhook()">SAVE</button>
+      </div>
+      <div id="wh-msg" style="font-size:12px;margin-top:.5rem;display:none"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Apps Script code — paste this into your project</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:.8rem;line-height:1.7">Delete old code, paste this, Save, then redeploy as a new version with "Anyone" access.</p>
+      <div class="csv-format" style="font-size:11px;line-height:1.9;overflow-x:auto">
+var SS = SpreadsheetApp.getActiveSpreadsheet();<br><br>
+function getOrCreateSheet(name){<br>
+&nbsp;&nbsp;return SS.getSheetByName(name)||SS.insertSheet(name);<br>
+}<br><br>
+function doGet(e){<br>
+&nbsp;&nbsp;var action=e.parameter.action;<br>
+&nbsp;&nbsp;var out={};<br>
+&nbsp;&nbsp;// vendors & fees<br>
+&nbsp;&nbsp;var vs=getOrCreateSheet('Vendors');<br>
+&nbsp;&nbsp;var vd=vs.getDataRange().getValues();<br>
+&nbsp;&nbsp;out.vendors=vd.slice(1).filter(r=>r[0]).map(r=>({id:r[0],name:r[1],emoji:r[2],fee:Number(r[3])}));<br>
+&nbsp;&nbsp;if(!out.vendors.length) out.vendors=[{id:'dhanush',name:'Dhanush',emoji:'🛒',fee:80},{id:'illara',name:'Illara Hotels',emoji:'🍽️',fee:100},{id:'aroma',name:'Aroma',emoji:'🌿',fee:100}];<br>
+&nbsp;&nbsp;// slot overrides<br>
+&nbsp;&nbsp;var ss2=getOrCreateSheet('Config');<br>
+&nbsp;&nbsp;var cd=ss2.getDataRange().getValues();<br>
+&nbsp;&nbsp;var cfg={}; cd.forEach(r=>{if(r[0])cfg[r[0]]=r[1];});<br>
+&nbsp;&nbsp;out.slots={morning:cfg['slot_morning']===true||cfg['slot_morning']==='true'?true:cfg['slot_morning']===false||cfg['slot_morning']==='false'?false:null,afternoon:cfg['slot_afternoon']===true||cfg['slot_afternoon']==='true'?true:cfg['slot_afternoon']===false||cfg['slot_afternoon']==='false'?false:null};<br>
+&nbsp;&nbsp;// menus<br>
+&nbsp;&nbsp;var ms=getOrCreateSheet('Menus');<br>
+&nbsp;&nbsp;var md=ms.getDataRange().getValues();<br>
+&nbsp;&nbsp;out.menus={};<br>
+&nbsp;&nbsp;md.slice(1).forEach(function(r,i){if(!r[0])return;if(!out.menus[r[0]])out.menus[r[0]]=[];out.menus[r[0]].push({id:i+1,name:r[1],price:Number(r[2]),category:r[3]||'',emoji:r[4]||'🍽️'});});<br>
+&nbsp;&nbsp;return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);<br>
+}<br><br>
+function doPost(e){<br>
+&nbsp;&nbsp;var d=JSON.parse(e.postData.contents);<br>
+&nbsp;&nbsp;if(d.action==='saveVendors'){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var vs=getOrCreateSheet('Vendors');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;vs.clearContents();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;vs.appendRow(['id','name','emoji','fee']);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;d.vendors.forEach(function(v){vs.appendRow([v.id,v.name,v.emoji||'🍽️',v.fee]);});<br>
+&nbsp;&nbsp;} else if(d.action==='saveSlots'){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var cs=getOrCreateSheet('Config');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var cd=cs.getDataRange().getValues();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var keys=['slot_morning','slot_afternoon'];<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var vals={slot_morning:d.morning,slot_afternoon:d.afternoon};<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var found={};cd.forEach(function(r,i){if(keys.includes(r[0])){cs.getRange(i+1,2).setValue(vals[r[0]]);found[r[0]]=true;}});<br>
+&nbsp;&nbsp;&nbsp;&nbsp;keys.forEach(function(k){if(!found[k])cs.appendRow([k,vals[k]]);});<br>
+&nbsp;&nbsp;} else if(d.action==='saveMenu'){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var ms=getOrCreateSheet('Menus');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var all=ms.getDataRange().getValues();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var keep=all.filter(function(r){return r[0]!==d.vendorId;});<br>
+&nbsp;&nbsp;&nbsp;&nbsp;ms.clearContents();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if(keep.length)ms.getRange(1,1,keep.length,5).setValues(keep);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if(d.items&&d.items.length){var rows=d.items.map(function(p){return[d.vendorId,p.name,p.price,p.category||'',p.emoji||'🍽️'];});ms.getRange(ms.getLastRow()+1,1,rows.length,5).setValues(rows);}<br>
+&nbsp;&nbsp;} else {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var os=getOrCreateSheet('Orders');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if(os.getLastRow()===0)os.appendRow(['OrderID','Name','Room','Phone','Slot','Items','Total','Payment','Notes','Time']);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;var items=d.items.map(function(i){return i.qty+'x '+i.name+' ('+i.vendor+')';}).join(', ');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;os.appendRow([d.id,d.name,d.room,d.phone,d.slot,items,'₹'+d.total,d.payment||'',d.notes||'',new Date(d.timestamp).toLocaleString('en-IN')]);<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;return ContentService.createTextOutput('OK');<br>
+}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:#e88">Danger Zone</div>
+      <button class="clear-btn" onclick="clearAllOrders()" style="margin-right:8px">🗑 Clear all orders</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS='switchdel1975';
+const DEFAULT_VENDORS=[
+  {id:'dhanush',name:'Dhanush',emoji:'🛒',fee:80},
+  {id:'illara',name:'Illara Hotels',emoji:'🍽️',fee:100},
+  {id:'aroma',name:'Aroma',emoji:'🌿',fee:100}
+];
+
+// ── AUTH ──────────────────────────────────────────────────
+function doLogin(){
+  if(document.getElementById('pw-input').value===PASS){
+    sessionStorage.setItem('sw_auth','1');
+    document.getElementById('login-wrap').style.display='none';
+    document.getElementById('admin-wrap').style.display='block';
+    init();
+  } else { document.getElementById('login-err').style.display='block'; }
+}
+function logout(){sessionStorage.removeItem('sw_auth');location.reload();}
+if(sessionStorage.getItem('sw_auth')==='1'){
+  document.getElementById('login-wrap').style.display='none';
+  document.getElementById('admin-wrap').style.display='block';
+}
+
+// ── TABS ──────────────────────────────────────────────────
+function switchTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('tab-'+id).classList.add('on');
+  if(id==='orders') renderOrders();
+  if(id==='menus'){ renderMenuVendorButtons(); renderMenuPreview(); }
+  if(id==='vendors') renderVendorEditor();
+  if(id==='slots') renderSlotStatus();
+}
+
+// ── HELPERS ───────────────────────────────────────────────
+const wh=()=>localStorage.getItem('webhook_url');
+function getVendors(){
+  try{ const s=localStorage.getItem('switch_vendors');return s?JSON.parse(s):[...DEFAULT_VENDORS]; }
+  catch(e){ return [...DEFAULT_VENDORS]; }
+}
+
+// ── SLOT CONTROL ──────────────────────────────────────────
+let slotState={morning:null,afternoon:null}; // null=auto, true=open, false=closed
+
+function setSlot(slot,val){
+  slotState[slot]=val==='open'?true:val==='closed'?false:null;
+  renderSlotButtons();
+  saveSlots();
+}
+
+function renderSlotButtons(){
+  ['morning','afternoon'].forEach(slot=>{
+    const prefix=slot==='morning'?'am':'pm';
+    const v=slotState[slot];
+    document.querySelectorAll(`[id^="${prefix}-"]`).forEach(b=>b.classList.remove('active'));
+    const activeId=v===true?`${prefix}-open`:v===false?`${prefix}-close`:`${prefix}-auto`;
+    document.getElementById(activeId)?.classList.add('active');
+  });
+  renderSlotStatus();
+}
+
+function renderSlotStatus(){
+  const now=new Date();
+  const mins=now.getHours()*60+now.getMinutes();
+  const amO=8*60,amC=12*60,pmO=14*60,pmC=19*60+30;
+  const mAuto=mins>=amO&&mins<amC?true:false;
+  const aAuto=mins>=pmO&&mins<pmC?true:false;
+  const mActual=slotState.morning===true?true:slotState.morning===false?false:mAuto;
+  const aActual=slotState.afternoon===true?true:slotState.afternoon===false?false:aAuto;
+  const mMode=slotState.morning===true?'Force Open':slotState.morning===false?'Force Closed':'Auto';
+  const aMode=slotState.afternoon===true?'Force Open':slotState.afternoon===false?'Force Closed':'Auto';
+  document.getElementById('slot-live-status').innerHTML=`
+    <span class="slot-status-dot ${mActual?'dot-open':'dot-closed'}"></span>
+    <strong>Morning:</strong> ${mActual?'OPEN':'CLOSED'} <span style="color:var(--muted);font-size:11px">(${mMode})</span><br>
+    <span class="slot-status-dot ${aActual?'dot-open':'dot-closed'}"></span>
+    <strong>Evening:</strong> ${aActual?'OPEN':'CLOSED'} <span style="color:var(--muted);font-size:11px">(${aMode})</span>`;
+}
+
+async function saveSlots(){
+  const statusEl=document.getElementById('slot-save-status');
+  statusEl.textContent='Saving...';statusEl.style.color='var(--muted)';
+  // save locally
+  localStorage.setItem('switch_slots',JSON.stringify(slotState));
+  if(!wh()){statusEl.textContent='Saved locally (no webhook — changes won\'t sync to other devices)';return;}
+  try{
+    await fetch(wh(),{method:'POST',body:JSON.stringify({action:'saveSlots',morning:slotState.morning,afternoon:slotState.afternoon}),headers:{'Content-Type':'application/json'}});
+    statusEl.textContent='✓ Saved — ordering site updated';statusEl.style.color='#4ade80';
+  }catch(e){statusEl.textContent='⚠ Webhook error — saved locally only';statusEl.style.color='#e88';}
+  setTimeout(()=>statusEl.textContent='',3000);
+}
+
+// ── VENDOR EDITOR ─────────────────────────────────────────
+function renderVendorEditor(){
+  const vendors=getVendors();
+  document.getElementById('vendor-list').innerHTML=`
+    <div class="vr-header">
+      <span>ID (don't change)</span><span>Name</span><span>Emoji</span><span>Fee ₹</span><span></span>
+    </div>`+
+  vendors.map((v,i)=>`
+    <div class="vendor-row" id="vrow-${i}">
+      <input type="text" value="${v.id}" readonly>
+      <input type="text" class="v-name" value="${v.name}" placeholder="Name">
+      <input type="text" class="v-emoji" value="${v.emoji||'🍽️'}" style="text-align:center">
+      <input type="number" class="v-fee" value="${v.fee}" min="0">
+      <button class="del-vendor" onclick="delVendor(${i})">✕</button>
+    </div>`).join('');
+}
+
+function addVendor(){
+  const vendors=getVendors();
+  vendors.push({id:'vendor'+Date.now().toString().slice(-4),name:'New Restaurant',emoji:'🍽️',fee:100});
+  localStorage.setItem('switch_vendors',JSON.stringify(vendors));
+  renderVendorEditor();renderMenuVendorButtons();
+}
+
+function delVendor(i){
+  const vendors=getVendors();
+  if(vendors.length<=1){alert('Need at least one vendor.');return}
+  if(!confirm(`Remove "${vendors[i].name}"?`)) return;
+  vendors.splice(i,1);
+  localStorage.setItem('switch_vendors',JSON.stringify(vendors));
+  renderVendorEditor();renderMenuVendorButtons();
+}
+
+async function saveVendors(){
+  const rows=document.querySelectorAll('.vendor-row');
+  const vendors=getVendors();
+  rows.forEach((row,i)=>{
+    if(!vendors[i]) return;
+    vendors[i].name=row.querySelector('.v-name').value.trim()||vendors[i].name;
+    vendors[i].emoji=row.querySelector('.v-emoji').value.trim()||'🍽️';
+    vendors[i].fee=parseInt(row.querySelector('.v-fee').value)||0;
+  });
+  localStorage.setItem('switch_vendors',JSON.stringify(vendors));
+  const st=document.getElementById('vendor-save-status');
+  st.style.color='var(--muted)';st.textContent='Saving...';
+  if(wh()){
+    try{
+      await fetch(wh(),{method:'POST',body:JSON.stringify({action:'saveVendors',vendors}),headers:{'Content-Type':'application/json'}});
+      st.style.color='#4ade80';st.textContent='✓ Saved — fees updated on ordering site';
+    }catch(e){st.style.color='#e88';st.textContent='⚠ Webhook error — saved locally only';}
+  } else {
+    st.style.color='var(--muted)';st.textContent='Saved locally (no webhook set)';
+  }
+  setTimeout(()=>st.textContent='',3000);
+  renderMenuVendorButtons();
+}
+
+// ── MENUS ─────────────────────────────────────────────────
+let uploadVendor='';
+let previewVendor='';
+
+function renderMenuVendorButtons(){
+  const vendors=getVendors();
+  const render=(containerId,current,setter)=>{
+    const el=document.getElementById(containerId);
+    if(!el) return;
+    el.innerHTML='';
+    if(!current||!vendors.find(v=>v.id===current)) setter(vendors[0]?.id||'');
+    vendors.forEach(v=>{
+      const btn=document.createElement('div');
+      btn.className='v-btn'+(v.id===current?' on':'');
+      btn.textContent=v.name;
+      btn.addEventListener('click',()=>{setter(v.id);el.querySelectorAll('.v-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(containerId==='preview-vendor-sel')renderMenuPreview();});
+      el.appendChild(btn);
+    });
+  };
+  render('upload-vendor-sel',uploadVendor,v=>uploadVendor=v);
+  render('preview-vendor-sel',previewVendor,v=>previewVendor=v);
+}
+
+function handleDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('drag');handleFile(e.dataTransfer.files[0]);}
+
+function handleFile(file){
+  if(!file||!file.name.endsWith('.csv')){showUR('err','Please upload a .csv file');return}
+  const r=new FileReader();r.onload=e=>parseCSV(e.target.result);r.readAsText(file);
+}
+
+function parseCSV(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim());
+  if(lines.length<2){showUR('err','CSV needs a header row and at least one item');return}
+  const h=lines[0].split(',').map(x=>x.trim().toLowerCase().replace(/"/g,''));
+  const ni=h.indexOf('name'),pi=h.indexOf('price'),ci=h.indexOf('category'),ei=h.indexOf('emoji');
+  if(ni===-1||pi===-1){showUR('err','CSV must have "name" and "price" columns');return}
+  const items=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(',').map(x=>x.trim().replace(/^"|"$/g,''));
+    const name=c[ni];const price=parseFloat(c[pi]);
+    if(!name||isNaN(price))continue;
+    items.push({id:i,name,price:Math.round(price),category:ci>=0?c[ci]:'',emoji:ei>=0?c[ei]:'🍽️'});
+  }
+  if(!items.length){showUR('err','No valid items found');return}
+  localStorage.setItem('menu_'+uploadVendor,JSON.stringify(items));
+  const vName=getVendors().find(v=>v.id===uploadVendor)?.name||uploadVendor;
+  if(wh()){
+    showUR('ok','Uploading...');
+    fetch(wh(),{method:'POST',body:JSON.stringify({action:'saveMenu',vendorId:uploadVendor,vendorName:vName,items}),headers:{'Content-Type':'application/json'}})
+      .then(()=>showUR('ok',`✓ ${items.length} items uploaded to ${vName} — visible on all devices`))
+      .catch(()=>showUR('ok',`✓ Saved locally (${items.length} items) — webhook error`));
+  } else {
+    showUR('ok',`✓ Saved ${items.length} items locally. Add webhook URL in Settings to sync.`);
+  }
+  renderMenuPreview();
+}
+
+function showUR(type,msg){
+  const el=document.getElementById('upload-result');
+  el.style.display='block';el.className='upload-result '+type;el.textContent=msg;
+}
+
+async function clearMenu(){
+  const vName=getVendors().find(v=>v.id===previewVendor)?.name||previewVendor;
+  if(!confirm(`Clear menu for ${vName}?`))return;
+  localStorage.removeItem('menu_'+previewVendor);
+  if(wh()){try{await fetch(wh(),{method:'POST',body:JSON.stringify({action:'saveMenu',vendorId:previewVendor,items:[]}),headers:{'Content-Type':'application/json'}})}catch(e){}}
+  renderMenuPreview();
+}
+
+async function renderMenuPreview(){
+  renderMenuVendorButtons();
+  let items=[];
+  if(wh()){
+    try{
+      const res=await fetch(wh()+'?action=getConfig');
+      const data=await res.json();
+      items=data?.menus?.[previewVendor]||JSON.parse(localStorage.getItem('menu_'+previewVendor)||'[]');
+    }catch(e){items=JSON.parse(localStorage.getItem('menu_'+previewVendor)||'[]');}
+  } else {
+    items=JSON.parse(localStorage.getItem('menu_'+previewVendor)||'[]');
+  }
+  const vName=getVendors().find(v=>v.id===previewVendor)?.name||previewVendor;
+  document.getElementById('preview-title').textContent=vName+' — '+items.length+' items';
+  document.getElementById('menu-preview-content').innerHTML=!items.length?
+    '<p style="color:var(--muted);font-size:13px;padding:.5rem 0">No menu uploaded yet.</p>':
+    `<table class="menu-table"><thead><tr><th>Emoji</th><th>Name</th><th>Price</th><th>Category</th><th></th></tr></thead>
+    <tbody>${items.map(p=>`<tr><td>${p.emoji||'🍽️'}</td><td>${p.name}</td><td>₹${p.price}</td><td style="color:var(--muted)">${p.category||'—'}</td>
+    <td><button class="del-row" onclick="delMenuItem('${previewVendor}',${p.id})">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function delMenuItem(vendor,id){
+  const s=localStorage.getItem('menu_'+vendor);if(!s)return;
+  localStorage.setItem('menu_'+vendor,JSON.stringify(JSON.parse(s).filter(p=>p.id!==id)));
+  renderMenuPreview();
+}
+
+// ── ORDERS ────────────────────────────────────────────────
+let slotFilter='all';
+function setSlotFilter(f,el){slotFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderOrders();}
+
+function renderOrders(){
+  const orders=JSON.parse(localStorage.getItem('switch_orders')||'[]');
+  const q=document.getElementById('order-search').value.toLowerCase();
+  const filtered=orders.filter(o=>{
+    const ms=slotFilter==='all'||(slotFilter==='morning'&&o.slot?.toLowerCase().includes('morning'))||(slotFilter==='afternoon'&&o.slot?.toLowerCase().includes('evening'));
+    const mq=!q||o.name?.toLowerCase().includes(q)||o.phone?.includes(q)||o.id?.toLowerCase().includes(q)||o.room?.toLowerCase().includes(q);
+    return ms&&mq;
+  });
+  const total=filtered.reduce((s,o)=>s+o.total,0);
+  const today=new Date().toDateString();
+  const tod=filtered.filter(o=>new Date(o.timestamp).toDateString()===today);
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-val">${filtered.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-val">₹${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Today's Orders</div><div class="stat-val">${tod.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Today's Revenue</div><div class="stat-val">₹${tod.reduce((s,o)=>s+o.total,0)}</div></div>`;
+  if(!filtered.length){document.getElementById('orders-list').innerHTML='<div class="no-orders">No orders yet.</div>';return;}
+  document.getElementById('orders-list').innerHTML=filtered.map(o=>{
+    const time=new Date(o.timestamp).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const isUPI=o.payment?.startsWith('UPI');
+    const status=localStorage.getItem('order_status_'+o.id)||'pending';
+    return`<div class="order-card">
+      <div class="oc-top">
+        <div><div class="oc-id">#${o.id}</div><div class="oc-meta">${o.name} · ${o.room} · ${o.phone}</div><div class="oc-meta">${time}</div></div>
+        <span class="oc-slot">${o.slot}</span>
+      </div>
+      <div class="oc-items">${o.items?.map(i=>i.qty+'× '+i.name+' ('+i.vendor+')').join(', ')||''}${o.notes?`<br><em style="color:var(--muted2)">Note: ${o.notes}</em>`:''}</div>
+      <div class="oc-bottom">
+        <div><span class="oc-total">₹${o.total}</span><span class="pay-badge ${isUPI?'pay-upi':'pay-cod'}">${o.payment||'—'}</span></div>
+        <div class="oc-status">
+          <button class="status-btn sb-pending" onclick="setStatus('${o.id}','pending')">Pending</button>
+          <button class="status-btn sb-done" onclick="setStatus('${o.id}','done')">✓ Done</button>
+          <button class="status-btn sb-cancel" onclick="setStatus('${o.id}','cancel')">✕ Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setStatus(id,status){localStorage.setItem('order_status_'+id,status);renderOrders();}
+
+function exportCSV(){
+  const orders=JSON.parse(localStorage.getItem('switch_orders')||'[]');
+  if(!orders.length){alert('No orders to export');return}
+  const rows=[['Order ID','Name','Room','Phone','Slot','Items','Total','Payment','Notes','Time']];
+  orders.forEach(o=>rows.push([o.id,o.name,o.room,o.phone,o.slot,o.items?.map(i=>i.qty+'x '+i.name).join('; ')||'',o.total,o.payment||'',o.notes||'',new Date(o.timestamp).toLocaleString('en-IN')]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='switch-orders.csv';a.click();
+}
+
+function clearAllOrders(){if(!confirm('Delete ALL orders?'))return;localStorage.removeItem('switch_orders');renderOrders();}
+
+// ── SETTINGS ─────────────────────────────────────────────
+function saveWebhook(){
+  const url=document.getElementById('webhook-input').value.trim();
+  localStorage.setItem('webhook_url',url);
+  const el=document.getElementById('wh-msg');
+  el.style.display='block';el.style.color='#4ade80';el.textContent='✓ Webhook saved';
+  setTimeout(()=>el.style.display='none',2500);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+async function init(){
+  // load slot state from sheets or localStorage
+  const sv=localStorage.getItem('switch_slots');
+  if(sv) slotState={...slotState,...JSON.parse(sv)};
+  if(wh()){
+    try{
+      const res=await fetch(wh()+'?action=getConfig');
+      const data=await res.json();
+      if(data.slots) slotState=data.slots;
+      if(data.vendors) localStorage.setItem('switch_vendors',JSON.stringify(data.vendors));
+    }catch(e){}
+  }
+  renderSlotButtons();
+  renderVendorEditor();
+  renderMenuVendorButtons();
+  renderOrders();
+  const whu=localStorage.getItem('webhook_url');
+  if(whu) document.getElementById('webhook-input').value=whu;
+}
+
+if(sessionStorage.getItem('sw_auth')==='1') init();
+</script>
+</body>
+</html>
